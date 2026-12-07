@@ -1,0 +1,7 @@
+{
+  "train_messages": 180,
+  "vocabulary_size": 6978,
+  "alpha": 1.0,
+  "train_accuracy": 1.0,
+  "scikit_learn_version": "1.9.1"
+}

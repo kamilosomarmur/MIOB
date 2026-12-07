@@ -1,0 +1,23 @@
+{
+  "messages": 60,
+  "positive_class": "spam",
+  "accuracy": 0.9,
+  "precision_spam": 1.0,
+  "recall_spam": 0.7,
+  "f1_spam": 0.8235294117647058,
+  "confusion_matrix": {
+    "tn_ham_as_ham": 40,
+    "fp_ham_as_spam": 0,
+    "fn_spam_as_ham": 6,
+    "tp_spam_as_spam": 14
+  },
+  "missed_spam_ids": [
+    "6c95b20ac24fd89d",
+    "017f0817d4c92951",
+    "229ec2c1ab1a9a42",
+    "d52481af2cae9d6f",
+    "c8b94646b466d88f",
+    "1065919b68aa776c"
+  ],
+  "ham_flagged_as_spam_ids": []
+}
