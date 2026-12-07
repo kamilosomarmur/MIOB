@@ -1,0 +1,18 @@
+{
+  "model": "svm_rbf",
+  "params": {
+    "C": 3,
+    "gamma": "scale"
+  },
+  "preprocessing": "obraz 8x8 -> wektor 64 wartości, podzielony przez 255 (zakres 0-1)",
+  "final_training_data": [
+    "train",
+    "validation"
+  ],
+  "random_state": 0,
+  "selection_rule": "najwyższa średnia trafność 5-krotnej CV na train; remis -> prostszy model / mniejsze C",
+  "acceptance_criterion": {
+    "min_test_accuracy": 0.95,
+    "note": "Ustalone przed oceną na teście. Test pochodzi od innych autorów pisma (optdigits.tes), więc spodziewany jest spadek względem walidacji."
+  }
+}

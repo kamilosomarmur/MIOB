@@ -1,0 +1,8 @@
+# Wersje, na których wykonano uczenie, ocenę i sprawdzenia (Python 3.13).
+# Zapisany model (models/model.joblib) wczytuj tą samą wersją scikit-learn.
+numpy==2.5.3
+pillow==13.0.0
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+pytest==9.1.1

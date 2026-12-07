@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+# Dane z ZIP-a od prowadzącego - nie wersjonujemy (README opisuje, gdzie je rozpakować).
+# Jeśli prowadzący wymaga danych w repozytorium, usuń poniższą linię.
+data/

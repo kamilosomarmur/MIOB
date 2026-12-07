@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-07T20:12:43+00:00",
+  "model": "svm_rbf",
+  "params": {
+    "C": 3,
+    "gamma": "scale"
+  },
+  "preprocessing": "obraz 8x8 -> wektor 64 wartości, podzielony przez 255 (zakres 0-1)",
+  "classes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "input": "PNG 8x8, tryb L (jeden kanał szarości), 0 = tło, 255 = znak",
+  "trained_on": {
+    "train": 600,
+    "validation": 200
+  },
+  "training_accuracy": 0.9975,
+  "n_support_vectors": 425,
+  "config_sha256": "843c9ea1729e6ee49340b000cd595cd85133bca86ae0c0e048b9dc82ef95e534",
+  "model_sha256": "d4b15aaa29ec10111f86d1d463802b29ae6a9833282af2b1a98a9c1964fcd1bc",
+  "environment": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pillow": "13.0.0",
+    "joblib": "1.6.0"
+  },
+  "load_note": "Model wczytuj tą samą wersją scikit-learn (pickle/joblib nie gwarantuje zgodności między wersjami)."
+}

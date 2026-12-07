@@ -1,0 +1,98 @@
+{
+  "note": "Model uczony tylko na train, ustawienia z config.json; tylko do analizy błędów.",
+  "n": 200,
+  "correct": 192,
+  "errors": 8,
+  "most_confused_pairs": [
+    {
+      "true": 1,
+      "predicted": 7,
+      "count": 1
+    },
+    {
+      "true": 1,
+      "predicted": 9,
+      "count": 1
+    },
+    {
+      "true": 2,
+      "predicted": 6,
+      "count": 1
+    },
+    {
+      "true": 2,
+      "predicted": 9,
+      "count": 1
+    },
+    {
+      "true": 3,
+      "predicted": 5,
+      "count": 1
+    },
+    {
+      "true": 4,
+      "predicted": 6,
+      "count": 1
+    },
+    {
+      "true": 5,
+      "predicted": 9,
+      "count": 1
+    },
+    {
+      "true": 8,
+      "predicted": 1,
+      "count": 1
+    }
+  ],
+  "misclassified": [
+    {
+      "image_id": "digit-eeb0f53747b5",
+      "label": 1,
+      "predicted": 7,
+      "true_label_rank": 2
+    },
+    {
+      "image_id": "digit-09435dfabf79",
+      "label": 1,
+      "predicted": 9,
+      "true_label_rank": 4
+    },
+    {
+      "image_id": "digit-4b406cc8407c",
+      "label": 2,
+      "predicted": 6,
+      "true_label_rank": 2
+    },
+    {
+      "image_id": "digit-482b447dae2f",
+      "label": 2,
+      "predicted": 9,
+      "true_label_rank": 4
+    },
+    {
+      "image_id": "digit-adc021bc646b",
+      "label": 3,
+      "predicted": 5,
+      "true_label_rank": 2
+    },
+    {
+      "image_id": "digit-542e2b56f1d7",
+      "label": 4,
+      "predicted": 6,
+      "true_label_rank": 4
+    },
+    {
+      "image_id": "digit-8f06f1bfc4f7",
+      "label": 5,
+      "predicted": 9,
+      "true_label_rank": 2
+    },
+    {
+      "image_id": "digit-4372983ea6ed",
+      "label": 8,
+      "predicted": 1,
+      "true_label_rank": 2
+    }
+  ]
+}

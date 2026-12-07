@@ -1,0 +1,249 @@
+{
+  "evaluated_utc": "2026-12-07T20:13:27+00:00",
+  "config_frozen_utc": "2026-12-07T20:12:19+00:00",
+  "model": "svm_rbf",
+  "params": {
+    "C": 3,
+    "gamma": "scale"
+  },
+  "n_test": 200,
+  "correct": 198,
+  "errors": 2,
+  "accuracy": 0.99,
+  "accuracy_95ci_wilson": [
+    0.9642775148038205,
+    0.9972533993962251
+  ],
+  "validation_accuracy_same_setting_trained_on_train": 0.96,
+  "per_class": {
+    "0": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "1": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "2": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "3": {
+      "n": 20,
+      "correct": 19,
+      "recall": 0.95,
+      "predicted_as_this": 19,
+      "precision": 1.0
+    },
+    "4": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "5": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "6": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "7": {
+      "n": 20,
+      "correct": 19,
+      "recall": 0.95,
+      "predicted_as_this": 19,
+      "precision": 1.0
+    },
+    "8": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 20,
+      "precision": 1.0
+    },
+    "9": {
+      "n": 20,
+      "correct": 20,
+      "recall": 1.0,
+      "predicted_as_this": 22,
+      "precision": 0.9090909090909091
+    }
+  },
+  "most_confused_pairs": [
+    {
+      "true": 7,
+      "predicted": 9,
+      "count": 1
+    },
+    {
+      "true": 3,
+      "predicted": 9,
+      "count": 1
+    }
+  ],
+  "confusion_matrix": [
+    [
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      19,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      19,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20
+    ]
+  ],
+  "acceptance_criterion": {
+    "min_test_accuracy": 0.95,
+    "note": "Ustalone przed oceną na teście. Test pochodzi od innych autorów pisma (optdigits.tes), więc spodziewany jest spadek względem walidacji."
+  },
+  "meets_criterion": true,
+  "misclassified": [
+    {
+      "image_id": "digit-4c5c0534e4b8",
+      "image_path": "images/digit-4c5c0534e4b8.png",
+      "label": 3,
+      "predicted": 9,
+      "second_choice": 2,
+      "true_label_rank": 5,
+      "margin_top1_top2": 1.01164765498104
+    },
+    {
+      "image_id": "digit-09e2a05d6bd2",
+      "image_path": "images/digit-09e2a05d6bd2.png",
+      "label": 7,
+      "predicted": 9,
+      "second_choice": 7,
+      "true_label_rank": 2,
+      "margin_top1_top2": 1.0327864996051517
+    }
+  ]
+}
