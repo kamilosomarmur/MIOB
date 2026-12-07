@@ -1,0 +1,36 @@
+Data: 2026-12-07 18:06 UTC  Python 3.10.12  numpy 2.2.6  scikit-learn brak (pliki .joblib czytane bez sklearn)
+Projekt: lab3/
+
+== A. Integralność danych
+train.csv: SHA-256 zgodna z manifest.json: True
+validation.csv: SHA-256 zgodna z manifest.json: True
+
+== B. Przewidywania vs etykiety tych samych wiadomości
+liczba przewidywań: 60
+te same message_id w tej samej kolejności: True
+te same etykiety: True
+macierz pomyłek z predictions.csv: TN=40 FP=0 FN=6 TP=14
+zgodna z metrics.json: True
+
+== C. Słownik odtworzony bez sklearn
+słownik z samego train: 6978  z train+validation: 8750  training_info.json: 6978
+
+== D. Zapisane pliki modelu
+klasy: TfidfVectorizer MultinomialNB
+parametry wektoryzatora: {'stop_words': 'english', 'ngram_range': (1, 1), 'norm': 'l2', 'use_idf': True, 'smooth_idf': True, 'sublinear_tf': False, 'min_df': 1, 'max_df': 1.0}
+preprocessor: src.data.clean_text
+model: {'alpha': 1.0, 'fit_prior': True} liczebności klas w uczeniu: {'ham': 120.0, 'spam': 60.0}
+słownik w pliku == słownik z samego train: True
+słowa występujące tylko w walidacji, obecne w słowniku pliku: 0
+przewidywania przeliczone w numpy z zapisanych wag == predictions.csv: 60/60
+accuracy na train (z zapisanego modelu): 1.0
+
+== E. Podobne wiadomości między train i validation
+pary o podobieństwie Jaccarda >= 0.5: 6
+  0.93  val 182f0590841142c4 (spam, przewidziano spam)  ~ train 391f94cbf8814171 (spam)
+  0.92  val eec728149e9886d7 (spam, przewidziano spam)  ~ train 0ed19e04c69885eb (spam)
+  0.89  val 27bcc632c0a2fc78 (spam, przewidziano spam)  ~ train c69499c749040caa (spam)
+  0.84  val 5587807b85eebb8d (spam, przewidziano spam)  ~ train 78e10f85100979f1 (spam)
+  0.78  val 8f6272eaef144851 (spam, przewidziano spam)  ~ train fe959102cf3e0016 (spam)
+  0.69  val 03d402d1641ab499 (spam, przewidziano spam)  ~ train 1b5d3beaac72beba (spam)
+recall spamu bez prawie-duplikatów: 8/14 = 0.57 (z nimi: 14/20 = 0.70)
