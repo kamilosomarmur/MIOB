@@ -1,37 +1,53 @@
-Na początku korzystałem z Claude Opus 4.6 (Thinking) - Default, ale wyczerpałem limit więc w połowie etapu drugiego przełączyłem się na Gemini 3.8 Flash (High) - Default
+Aplikacja Antigravity
+Na początku korzystałem z Claude Opus 4.6 (Thinking) - Default, ale wyczerpałem limit więc na koniec drugiego przełączyłem się na Gemini 3.8 Flash (High) - Default
 Link do repozytorium: https://github.com/kamilosomarmur/MIOB.git
 
-1. Cel i zakres. Co prototyp otrzymuje, co zwraca i do czego ma służyć?
-2. Wybrane podejście i uzasadnienie. Opisz potrzebne przygotowanie danych, metodę reprezentacji tekstu i rodzaj modelu. Wyjaśnij, dlaczego wybrano to podejście. Porównaj wybrany model z jedną alternatywą. Przy najważniejszych wyborach wskaż obserwację danych, informację z dokumentacji lub porównanie, które przemówiło za decyzją.
-3. Kroki planu i ich zależności. Prześledź drogę od dostarczonych wiadomości do oceny odpowiedzi modelu. Wskaż kolejność czynności, potrzebne dane i wyniki, które trzeba zachować. Wyjaśnij, co powstaje w każdym kroku i do czego jest potrzebne dalej.
-4. Planowana ocena. Wskaż dane do oceny, sposób porównania przewidywań z etykietami oraz wybrane miary. Wyjaśnij, co miary pokażą o przeoczonym spamie i prawidłowych wiadomościach uznanych za spam.
-5. Niewiadome i możliwe korekty. Wskaż, które założenia wymagają jeszcze sprawdzenia. Opisz, jak je sprawdzisz i co należałoby zmienić w planie, gdyby okazały się błędne.
-1. Prototyp jest klasyfikatorem spamu, otrzymuje dane z pliku csv i zwraca etykietę spam lub ham.
-2. Przygotowanie danych: należało wyczyścić wiadomości tzn. zamienić duże litery na małe, usunąć urle, adresy email, znaki specjalne itp. Wybrano metodę reprezentacji TF-IDF i model Multinomial Naive Bayes - dobrze sprawdza się na małych zbiorach danych. Porównując Naive Bayes vs Regresja Logistyczna, Bayes okazał się lepszy we wszystkich metrykach w poniższym zbiorze.
-| Cecha | Naive Bayes | Regresja Logistyczna |
-|-------|:-----------:|:--------------------:|
-| **Accuracy** | **90.0%** | 86.7% |
-| **Precision** | **100.0%** | 100.0% |
-| **Recall** | **70.0%** | 60.0% |
-| **F1-score** | **82.4%** | 75.0% |
-3. 	1. Czyszczenie tekstu - wejście plik csv, wynik lista słów po normalizacji
-	2. TF-IDF - wejście plik z kroku pierwszego po normalizacji, wynik słownik wag IDF na danych treningowych
-	3. Uczenie modelu Naive Bayes - wejście słownik wag + etykiety, wyjsce wytrenowany modl
-	4. Klasyfikacja wiadomości z pliku validation.csv wejście słownik wag, wynik przewidywane etykiety dla 		wiadomości z pliku csv.
-	5. Ocena jakości - wejście przewidywania modelu, wynik macierz metryk
+1. Prototyp jest klasyfikatorem spamu, otrzymuje dane z pliku csv i zwraca etykietę spam lub ham. Model dostaje tylko kolumnę text (temat i treść wiadomości). message_id służy do połączenia przewidywania z właściwą wiadomością, a label jest potrzebny tylko przy uczeniu i ocenie. Prototyp ma sprawdzić, czy na podstawie samych słów da się odróżnić spam od prawidłowej poczty. Działa lokalnie, nie łączy się ze skrzynką i niczego nie usuwa.
+2. Przygotowanie danych: należało wyczyścić wiadomości tzn. zamienić duże litery na małe, usunąć urle, adresy email, znaki specjalne itp. Wybrano metodę reprezentacji TF-IDF i model Multinomial Naive Bayes - dobrze sprawdza się na małych zbiorach danych. Porównując Naive Bayes vs Regresja Logistyczna, na zbiorze walidacyjnym (60 wiadomości, w tym 20 spamów) Naive Bayes miał wyższe accuracy, recall i F1. Precision obu modeli była taka sama (100%): żaden model nie oznaczył prawidłowej wiadomości jako spam. Cała różnica to 2 spamy: Naive Bayes wykrył 14 z 20, regresja logistyczna 12 z 20. Przy tak małym zbiorze to słaba przewaga. Porównanie zrobiono na danych walidacyjnych, więc wynik Naive Bayes nie jest już w pełni niezależną oceną. Traktuję go jako wskazówkę, nie jako dowód.
+Cecha	Naive Bayes	Regresja Logistyczna
+Accuracy	90.0%	86.7%
+Precision	100.0%	100.0%
+Recall	70.0%	60.0%
+F1-score	82.4%	75.0%
+3. 	Czyszczenie tekstu
+Wejście: kolumna text z train.csv i validation.csv. Oryginalne pliki zostają bez zmian.
+Co robi: zamienia litery na małe, usuwa URL-e, adresy e-mail, encje HTML i znaki inne niż litery, dzieli tekst na słowa i usuwa stop-words.
+Wyjście: oczyszczony tekst każdej wiadomości razem z jej message_id.
+Co zachować: reguły czyszczenia. Każda nowa wiadomość musi przejść dokładnie te same kroki.
+Dopasowanie TF-IDF (tylko na train.csv)
+Wejście: oczyszczone teksty z train.csv.
+Co robi: buduje słownik, liczy wagi IDF i zamienia każdą wiadomość treningową na wektor liczb.
+Wyjście: dopasowany wektoryzator (słownik i wagi IDF) oraz wektory wiadomości treningowych.
+Co zachować: wektoryzator. Bez niego nowej wiadomości nie da się zamienić na wektor z tymi samymi słowami w tych samych miejscach.
+Uczenie Naive Bayes
+Wejście: wektory wiadomości treningowych z kroku 2 i etykiety label z train.csv.
+Wyjście: wytrenowany model, czyli prawdopodobieństwo każdej klasy i słów w każdej klasie.
+Co zachować: model, potrzebny do klasyfikowania nowych wiadomości.
+Klasyfikacja wiadomości z validation.csv
+Wejście: oczyszczone teksty z validation.csv (bez etykiet), wektoryzator z kroku 2 (używany tylko do zamiany tekstu na wektory, bez ponownego dopasowania) i model z kroku 3.
+Wyjście: przewidywana etykieta dla każdej z 60 wiadomości, zapisana z jej message_id.
+Co zachować: przewidywania, potrzebne do oceny i analizy błędów.
+Ocena jakości
+Wejście: przewidywania z kroku 4 i prawdziwe etykiety z validation.csv, połączone po message_id.
+Wyjście: macierz pomyłek (TP, TN, FP, FN), miary accuracy, precision, recall i F1 oraz lista błędnie sklasyfikowanych wiadomości.
+Co zachować: wyniki i listę błędów. Na nich opiera się sekcja 5.
 4. Dane do oceny to plik validation.csv, dla każdej wiadomości porównujemy przewidywaną etykietę z tą prawdziwą.
-| Miara | Co pokazuje? |
-|-------|-------------|
-| **Accuracy** | Ogólny procent poprawnych klasyfikacji |
-| **Precision (spam)** | Spośród wiadomości oznaczonych jako spam — ile faktycznie jest spamem? Niska precision → ważna poczta trafia do spamu |
-| **Recall (spam)** | Spośród prawdziwego spamu — ile model wykrył? Niski recall → spam prześlizguje się do skrzynki |
-| **F1-score** | Średnia harmoniczna precision i recall — równowaga między nimi |
-5. | Niewiadoma | Jak sprawdzić? | Co zmienić, jeśli wynik jest niekorzystny? |
-|-----------|---------------|-------------------------------------------|
-| **Podobne wiadomości między train i validation** (np. wspólne wątki, ten sam nadawca) | Porównać tematy i nadawców w obu zbiorach | Jeśli występują — wynik na validation może być zawyżony; odnotować jako ograniczenie oceny |
-| **Wpływ usuwania stop-words i stemmingu** | Porównać wyniki modelu z tymi krokami i bez nich | Pominąć krok, który pogarsza wyniki |
-| **Czy 180 wiadomości treningowych wystarczy?** | Sprawdzić, czy accuracy na train jest dużo wyższa niż na validation (sygnał przeuczenia) | Mała próba: accuracy na train = 100%, na val = 90% — pewien stopień przeuczenia istnieje; rozważyć silniejsze wygładzanie (parametr alpha w NB) |
-| **Obcojęzyczny spam** | Sprawdzić, ile wiadomości spamowych jest w językach innych niż angielski | Rozszerzyć listę stop-words o inne języki lub dodać cechę „język wiadomości" |
-| **Phishing imitujący ważną pocztę** | Przejrzeć przeoczone spamy i zidentyfikować wzorce | Dodać cechy strukturalne (np. obecność linków, wielkie litery w temacie) |
-| **Historyczność danych (2003 r.)** | Nie da się zweryfikować na tym zbiorze | Odnotować jako ograniczenie — współczesny spam (np. spear-phishing, AI-generated) wygląda inaczej i wymagałby nowszych danych |
-| **Proporcje klas (2:1) a rzeczywistość** | Sprawdzić, czy model faworyzuje klasę większościową | Proporcje w zbiorze nie odzwierciedlają rzeczywistego udziału spamu; przy wdrożeniu w realnym scenariuszu wyniki mogą się różnić |
+
+Miara	Co pokazuje?
+Accuracy	Ogólny procent poprawnych klasyfikacji
+Precision (spam)	Spośród wiadomości oznaczonych jako spam — ile faktycznie jest spamem? Niska precision → ważna poczta trafia do spamu
+Recall (spam)	Spośród prawdziwego spamu — ile model wykrył? Niski recall → spam prześlizguje się do skrzynki
+F1-score	Średnia harmoniczna precision i recall — równowaga między nimi
+5. Podobne wiadomości w zbiorze treningowym i walidacyjnym. Dokumentacja podaje, że wspólnych wątków nie sprawdzono w pełni. Sprawdzę to, szukając w obu zbiorach tych samych tematów, odpowiedzi w tym samym wątku i tych samych prefiksów list dyskusyjnych, na przykład ILUG czy Spambayes. Danych o nadawcy nie ma, więc porównuję tylko tekst. Jeśli takich wiadomości jest dużo, wynik na zbiorze walidacyjnym może być zawyżony i zapiszę to jako ograniczenie oceny.
+
+Wpływ usuwania stop-words. Nie wiem, czy ten krok pomaga. Porównam wyniki z nim i bez niego na danych treningowych, używając walidacji krzyżowej, żeby nie dobierać ustawień pod zbiór walidacyjny. Jeśli bez usuwania stop-words wyniki są lepsze, zrezygnuję z tego kroku.
+
+Mały zbiór treningowy. W małej próbie model miał 100 procent trafień na danych treningowych i 90 procent na walidacyjnych, więc częściowo zapamiętuje dane treningowe. W takim przypadku zwiększę wygładzanie w Naive Bayes, dobierając jego siłę na danych treningowych, a nie na walidacyjnych.
+
+Spam w innych językach. W małej próbie model przeoczył spam po francusku, bo uczył się głównie na angielskich słowach. Sprawdzę, ile spamu nie jest po angielsku. Jeśli takich wiadomości jest więcej, trzeba dodać do uczenia przykłady w tych językach.
+
+Uczenie się formatu zamiast treści. Najsilniejszymi sygnałami prawidłowej poczty okazały się słowa date i url. Pochodzą z linii nagłówkowych w wiadomościach z kanałów z artykułami. Policzę, ile prawidłowych wiadomości ma takie linie. Jeśli jest ich dużo, usunę je przy czyszczeniu tekstu i porównam wyniki.
+
+Historyczne dane. Wiadomości pochodzą z 2003 roku, a dzisiejszy spam wygląda inaczej. Na tym zbiorze nie da się tego sprawdzić, więc zapisuję to jako ograniczenie. Do oceny na współczesnej poczcie potrzebne byłyby nowsze dane.
+
+Proporcje klas. W zbiorze na dwie prawidłowe wiadomości przypada jeden spam, ale te proporcje ustalono na potrzeby zajęć i nie odpowiadają prawdziwej skrzynce. Sprawdzę, czy model częściej przepuszcza spam, niż oznacza prawidłowe wiadomości jako spam. Jeśli tak, obniżę próg, od którego wiadomość uznajemy za spam, i sprawdzę, czy nie rośnie liczba prawidłowych wiadomości błędnie oznaczonych jako spam.
