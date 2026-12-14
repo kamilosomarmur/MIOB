@@ -27,15 +27,19 @@ lab5/
 
 ## Przygotowanie środowiska
 
-Wymagany Python 3.13 (na nim wykonano uczenie i sprawdzenia). Windows, PowerShell, w katalogu `lab5/`:
+Zalecany Python 3.13. Uczenie, ocenę i `pytest` (14/14) wykonano na Pythonie 3.13.18 z wersjami pakietów z `requirements.txt`.
+Na Windows sprawdzono też Pythona 3.12 ze scikit-learn 1.8.0 (instalacja globalna, nie z `requirements.txt`): `pytest` 14/14, ale z ostrzeżeniami `InconsistentVersionWarning`, bo model zapisano w 1.9.1.
+Nie sprawdzono, czy `pip install -r requirements.txt` działa na Pythonie 3.12.
+
+Windows, PowerShell, w katalogu `lab5/`:
 
 ```powershell
-python -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Linux / macOS: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`.
+Linux / macOS (Python 3.13): `python3.13 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`.
 
 `models/model.joblib` wczytuj tą samą wersją scikit-learn co w `requirements.txt`. Przy innej wersji uruchom ponownie `python -m src.train`. Wynik jest deterministyczny.
 
