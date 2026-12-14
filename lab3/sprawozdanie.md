@@ -3,7 +3,7 @@
 **Repozytorium:** https://github.com/kamilosomarmur/MIOB (folder `lab3/`)
 **Aplikacja agenta:** Claude (aplikacja desktopowa claude.ai, folder projektu podłączony do sesji)
 **Model językowy:** Claude Opus 5.5
-**Poziom rozumowania:** [UZUPEŁNIJ — wg ustawień w aplikacji]
+**Poziom rozumowania:** Medium
 
 ## 1. Delegacja
 
@@ -84,21 +84,21 @@ Zlecenie nie wymagało istotnych zmian. Dwie drobne różnice między tekstem a 
 
 ## 2. Uzasadnienie organizacji pracy
 
-**Punkt startowy.** Przed zleceniem agent sprawdził z użytkownikiem pliki i środowisko: dane zgadzały się z opisem (180 / 60 wiadomości, rozkład 120/60 i 40/20, sumy SHA-256 zgodne z `manifest.json`), ale w środowisku agenta nie było scikit-learn, a instalacja pakietów była blokowana (proxy, błąd 403). Dlatego prototyp działa na Windows u użytkownika: agent pisze kod i uruchamia testy niewymagające scikit-learn, a pozostałe sprawdzenia uruchamia użytkownik i przekazuje agentowi pełny wynik.
+**Punkt startowy.** Zanim ruszyłem z implementacją, wspólnie z agentem sprawdziłem pliki wejściowe i środowisko. Dane zgadzały się z opisem (180 wiadomości treningowych i 60 walidacyjnych, podział 120/60 oraz 40/20, zgodność sum SHA-256 z `manifest.json`), ale środowisko agenta nie miało biblioteki `scikit-learn`, a próby instalacji pakietów kończyły się blokadą sieciową (błąd 403 na proxy). Przyjąłem od agenta podział ról, w którym kod i testy niewymagające `scikit-learn` powstają oraz uruchamiają się po jego stronie, a testy i uruchomienia zależne od `scikit-learn` wykonuję u siebie na Windows i wklejam mu pełne wyniki.
 
-**Jedno zlecenie z pięcioma etapami zamiast osobnych zleceń.** Projekt jest mały (kilka krótkich modułów), a etapy tworzą łańcuch: dane → wektoryzator i model → przewidywania → miary → ponowne wczytanie. Osobne zlecenia wymagałyby wielokrotnego przekazywania tego samego kontekstu (planu, decyzji, struktury plików). Podział na etapy z punktem kontrolnym po każdym z nich daje jednak to, co najważniejsze w podziale: błąd ujawnia się w etapie, w którym powstał, a agent wie, kiedy może iść dalej sam (test przechodzi), kiedy poprawia kod (test nie przechodzi z powodu błędu w kodzie), a kiedy musi się zatrzymać (zmiana danych, modelu lub reprezentacji, nowa biblioteka, wyniki poniżej progu, dwie nieudane poprawki). Współdziałanie etapów sprawdza etap 5 (`run_all.py` + test ponownego wczytania).
+**Jedno zlecenie z pięcioma etapami zamiast osobnych zleceń.** Podział pracy na jedno zlecenie złożone z pięciu etapów zaproponował agent, a ja go przyjąłem. Zgodziłem się na takie rozwiązanie z kilku powodów: projekt był niewielki (kilka krótkich modułów) i tworzył naturalny łańcuch zależności — przygotowanie danych → wektoryzator i model → przewidywania → miary → ponowne wczytanie — więc rozbijanie go na osobne zlecenia wymagałoby wielokrotnego przekazywania tego samego kontekstu (planu, decyzji, struktury plików). Jednocześnie bramka kontrolna po każdym z pięciu etapów zachowywała najważniejszą zaletę pracy etapowej: błąd od razu ujawniał się w kroku, w którym powstał, a zlecenie jasno rozgraniczało, kiedy agent działa samodzielnie (test przechodzi lub trzeba poprawić prosty błąd w kodzie), a kiedy ma się zatrzymać i skonsultować ze mną (zmiana danych, podziału, modelu lub reprezentacji, nowa biblioteka, wyniki poniżej progu lub dwie nieudane próby poprawki tego samego testu). Współdziałanie całości weryfikował etap 5 (`run_all.py` + test ponownego wczytania).
 
-**Wybór źródeł feedbacku.** Sprawdzenia dobrano tak, żeby każde odpowiadało na pytanie o zachowanie rozwiązania, a nie o styl kodu, i żeby oczekiwany wynik wynikał z czegoś poza samym kodem:
-- **Integralność danych** — sumy SHA-256 z `manifest.json`. Zadanie wymaga zachowania oryginalnych danych, a manifest jest niezależnym źródłem prawdy; test chroni też przed zmianą końców linii przez git na Windows.
-- **Poprawność wczytania** — liczebności i rozkład klas z `data/README.md`; wieloliniowe treści CSV łatwo wczytać błędnie, co od razu zmienia liczby.
-- **Brak wycieku walidacji** — słownik wektoryzatora równy słownikowi dopasowanemu na samym train, a słowa występujące tylko w walidacji nie są w słowniku. To najważniejszy błąd metodyczny możliwy w tym planie; nie wpływa na składnię, a zawyża wynik oceny.
-- **Spójność miar** — miary przeliczone niezależnie z `predictions.csv` muszą być równe `metrics.json`, więc liczby w sprawozdaniu odpowiadają faktycznym przewidywaniom.
-- **Ponowne użycie modelu** — wczytanie w nowym procesie bez uczenia daje identyczne przewidywania, a pliki modelu się nie zmieniają. To bezpośrednio wymaganie zadania.
-- **Punkt odniesienia dla wyników** — wyniki z małej próby w planie (accuracy 0.90, precision 1.00, recall 0.70) oraz progi konsultacji (recall < 50%, precision < 80%). Nie jest wymagana konkretna jakość, ale duży rozjazd z planem sygnalizowałby błąd w przebiegu.
+**Wybór źródeł feedbacku.** Zestaw sprawdzeń i konkretnych testów na końcu każdego etapu również zaproponował agent, a ja go przyjąłem. Uznałem tę propozycję za sensowną, ponieważ każdy test weryfikował realne zachowanie programu względem niezależnego źródła prawdy (manifestu, opisu danych, założeń metodycznych planu), a nie jedynie składnię czy styl kodu:
+- **Integralność danych** — weryfikacja sum SHA-256 względem `manifest.json` chroniła przed modyfikacją oryginalnych zbiorów oraz przed zmianą końców linii przez Git na Windows.
+- **Poprawność wczytania** — kontrola liczby rekordów i rozkładu klas względem `data/README.md` pozwalała od razu wyłapać błędy przy parsowaniu wieloliniowych wiadomości w CSV.
+- **Brak wycieku walidacji** — sprawdzenie, czy słownik wektoryzatora dopasowanego na zbiorze treningowym nie zawiera słów występujących wyłącznie w walidacji, eliminowało najważniejszy błąd metodyczny w tym planie, który zawyżałby ocenę.
+- **Spójność miar** — niezależne przeliczenie metryk z `predictions.csv` i porównanie ich z `metrics.json` dawało pewność, że liczby w sprawozdaniu odpowiadają faktycznym przewidywaniom.
+- **Ponowne użycie modelu** — wczytanie zapisanych obiektów `.joblib` w osobnym procesie bez ponownego trenowania potwierdzało spełnienie wymagania odtwarzalności i stałości wyników.
+- **Punkt odniesienia dla wyników** — zestawienie metryk z wynikami z planu (accuracy 0.90, precision 1.00, recall 0.70) oraz progami konsultacji (recall < 50% lub precision < 80%) pozwalało szybko zauważyć ewentualny błąd w przebiegu przetwarzania.
 
 ## 3. Moment wykorzystania feedbacku
 
-Po napisaniu etapów 3–5 użytkownik uruchomił na Windows `python run_all.py` i `python -m unittest discover -s tests -v`. Fragment wyniku:
+Po napisaniu przez agenta etapów 3–5 uruchomiłem na Windows `python run_all.py` i `python -m unittest discover -s tests -v`. Fragment wyniku:
 
 ```
 [3/3] Miary ...
@@ -115,9 +115,9 @@ Ran 19 tests in 2.932s
 OK
 ```
 
-**Co z tego wynikało.** Agent odczytał trzy rzeczy: (1) wszystkie testy etapów 1–5 przechodzą, w tym oba sprawdzenia zachowania — brak wycieku walidacji i identyczne przewidywania po ponownym wczytaniu; (2) recall 0.70 i precision 1.00 są powyżej progów konsultacji (50% i 80%); (3) miary są identyczne z wynikami próby z planu, więc implementacja odtwarza zaplanowany przebieg. Wszystkie warunki zakończenia ze zlecenia były spełnione, więc agent nie zmieniał kodu ani nie zgłaszał problemu, tylko przeszedł do ostatniego kroku: sprawdził w `metrics.json`, które spamy zostały przeoczone, i zapisał to w `podsumowanie.md`. Okazało się, że 2 z 6 przeoczonych spamów odpowiadają niewiadomym z planu (spam po francusku oraz spam rozesłany przez listę dyskusyjną z tagiem `[ILUG]`), co trafiło do ograniczeń.
+**Co z tego wynikało.** Z tego wyniku odczytałem trzy kluczowe informacje: (1) wszystkie testy etapów 1–5 przeszły, w tym oba sprawdzenia zachowania — brak wycieku walidacji i identyczne przewidywania po ponownym wczytaniu; (2) `recall` 0.70 i `precision` 1.00 mieściły się powyżej progów konsultacji (50% i 80%); (3) uzyskane miary były identyczne z wynikami próby z planu, co potwierdzało, że implementacja odtwarza zaplanowany przebieg. Ponieważ wszystkie warunki zakończenia ze zlecenia zostały spełnione, nie wprowadzałem zmian w kodzie i przyjąłem od agenta propozycję przeanalizowania w `metrics.json` przeoczonych spamów oraz zapisania wniosków w `podsumowanie.md`. Okazało się, że 2 z 6 przeoczonych spamów odpowiadały niewiadomym z planu (spam po francusku oraz spam rozesłany przez listę dyskusyjną z tagiem `[ILUG]`), co uwzględniłem w opisie ograniczeń.
 
-Wcześniej podobnie zadziałał wynik etapów 1–2 uruchomionych przez agenta w jego środowisku (9/9 OK): agent przeszedł do etapów 3–5 bez zmian w kodzie.
+Wcześniej analogicznie potraktowałem wynik etapów 1–2 uruchomionych przez agenta w jego środowisku (9/9 OK) — przeszedłem do etapów 3–5 bez zmian w kodzie.
 
 ## 4. Rezultat i ograniczenia
 
@@ -131,14 +131,15 @@ Wcześniej podobnie zadziałał wynik etapów 1–2 uruchomionych przez agenta w
 **Wyniki na `validation.csv` (60 wiadomości):** accuracy 0.900, precision (spam) 1.000, recall (spam) 0.700, F1 (spam) 0.824. Żadna prawidłowa wiadomość nie została uznana za spam; przeoczono 6 z 20 spamów.
 
 **Najważniejsze odstępstwa od planu:**
-- URL-e i adresy e-mail są zamieniane na tokeny `url`/`email`, a nie usuwane — żeby nie tracić sygnału „wiadomość zawiera link”, wskazanego w niewiadomych planu.
-- Niewiadomą „stop-words i stemming” rozstrzygnięto bez porównania: angielskie stop-words, bez stemmingu.
-- Dane skopiowano do `lab3/data/` bez zmian treści (zgodność SHA-256 sprawdzana testem), aby projekt był samodzielny w repozytorium.
+- Zamieniam URL-e i adresy e-mail na tokeny `url`/`email`, zamiast je usuwać — żeby nie tracić sygnału „wiadomość zawiera link”, wskazanego w niewiadomych planu.
+- Przyjąłem od agenta rozstrzygnięcie niewiadomej „stop-words i stemming” bez osobnego eksperymentu porównawczego: angielskie stop-words ze scikit-learn, bez stemmingu.
+- Skopiowałem dane do `lab3/data/` bez zmian treści (zgodność SHA-256 sprawdzana testem), aby projekt był samodzielny w repozytorium.
 
 **Czego nie ukończono lub nie sprawdzono:**
-- Nie porównano wariantów czyszczenia (stemming, bez stop-words) ani innych wartości `alpha` — wymagałoby to walidacji krzyżowej na danych treningowych, żeby nie dobierać parametrów na zbiorze oceny.
+- Nie wykonałem osobnego czystego uruchomienia polegającego na usunięciu katalogów `models/` i `results/` po wygenerowaniu plików i ponownym przejściu całej procedury — pierwsze uruchomienie `python run_all.py` odbyło się przy pustych folderach `models/` i `results/`, ale nie powtarzałem go osobno po ich wyczyszczeniu.
+- Nie porównałem wariantów czyszczenia (stemming, bez stop-words) ani innych wartości `alpha` — wymagałoby to walidacji krzyżowej na danych treningowych, żeby nie dobierać parametrów na zbiorze oceny.
 - Wybór Naive Bayes zamiast regresji logistycznej zapadł w Labie 2 na zbiorze walidacyjnym, więc wynik 0.90 jest nieco optymistyczny.
-- Accuracy na train wynosi 1.00 wobec 0.90 na walidacji — możliwe przeuczenie, nie badano wpływu wygładzania.
-- Nie sprawdzono podobnych wiadomości i wspólnych wątków między train i validation.
-- Uruchomienie sprawdzono tylko na Windows (Python 3.12, scikit-learn 1.9.1); pliki `.joblib` najlepiej wczytywać tą samą wersją scikit-learn.
+- Accuracy na train wynosi 1.00 wobec 0.90 na walidacji — możliwe przeuczenie, nie badałem wpływu wygładzania.
+- Nie sprawdziłem podobnych wiadomości i wspólnych wątków między train i validation.
+- Uruchomienie sprawdziłem tylko na Windows (Python 3.12, scikit-learn 1.9.1); pliki `.joblib` najlepiej wczytywać tą samą wersją scikit-learn.
 - Zbiór jest mały i historyczny (2002–2003), więc wynik nie potwierdza skuteczności na współczesnej poczcie.
